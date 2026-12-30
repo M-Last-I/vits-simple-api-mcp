@@ -1,34 +1,36 @@
 # VITS Simple API Plugin
 
-用于连接本地 [vits-simple-api](https://github.com/Artrajz/vits-simple-api) 服务的 Antigravity 插件，通过零依赖 Node.js stdio MCP 服务直接调用本地 VITS / W2V2-VITS / Bert-VITS2 / GPT-SoVITS 语音合成、SSML 多角色编排、小说阅读接口与音色转换，并支持**回复消息自动语音朗读开关**。
+English | [简体中文](README_zh.md)
 
-## 前置要求
+An Antigravity plugin and zero-dependency Node.js stdio MCP server for connecting to a local [vits-simple-api](https://github.com/Artrajz/vits-simple-api) instance. Supports VITS, W2V2-VITS, Bert-VITS2, and GPT-SoVITS speech synthesis, SSML multi-voice orchestration, dialogue/narration reading, voice conversion, and a **toggleable automatic reply read-aloud switch**.
 
-1. 本地已启动 `vits-simple-api` 服务（默认地址 `http://127.0.0.1:23456`）。
-2. 系统环境中可用 `node`（Node.js 18+）。
+## Prerequisites
 
-## 回复消息语音朗读开关
+1. A running local `vits-simple-api` server (default: `http://127.0.0.1:23456`).
+2. `node` (Node.js 18+) available on `PATH`.
 
-插件内置了 `Stop` 生命周期 Hook（`hooks.json` -> `scripts/stop-read-hook.mjs`），默认处于**关闭**状态（`auto-read.json` 中 `"enabled": false`）。开启后，每次对话回复结束时会自动提取回复正文（自动过滤代码块和 URL 链接），调用本地 `vits-simple-api` 合成并通过本机扬声器播放。
+## Auto Read-Aloud Toggle
 
-可以通过任意一种方式切换开关：
+The plugin includes a `Stop` lifecycle hook (`hooks.json` -> `scripts/stop-read-hook.mjs`), **disabled by default** (`"enabled": false` in `auto-read.json`). When enabled, each completed assistant reply is automatically cleaned (code blocks, Markdown markers, and URLs stripped), synthesized via your local `vits-simple-api` server, and played through your system speakers.
 
-1. **在对话中直接让助手切换**（调用 `vits_auto_read_config` 工具）：
-   - 「开启回复语音朗读」 / 「关闭语音朗读」 / 「切换语音朗读开关」
-   - 「用说话人 ID 2（Bert-VITS2）来朗读回复」
-   - 「停止当前语音播放」
-2. **命令行快捷切换**：
+You can toggle or configure it in three ways:
+
+1. **In chat** (via the `vits_auto_read_config` MCP tool):
+   - "Enable automatic voice read-aloud for replies"
+   - "Use Bert-VITS2 speaker ID 0 to read replies"
+   - "Disable voice read-aloud" / "Stop current playback"
+2. **Via CLI**:
    ```powershell
-   node scripts/toggle-auto-read.mjs on      # 开启
-   node scripts/toggle-auto-read.mjs off     # 关闭并停止当前播放
-   node scripts/toggle-auto-read.mjs toggle  # 切换开关
-   node scripts/toggle-auto-read.mjs status  # 查看当前配置
+   node scripts/toggle-auto-read.mjs on      # Enable
+   node scripts/toggle-auto-read.mjs off     # Disable and stop playback
+   node scripts/toggle-auto-read.mjs toggle  # Toggle switch
+   node scripts/toggle-auto-read.mjs status  # Show current config
    ```
-3. **直接编辑配置文件** `auto-read.json`（支持设置 `enabled`、`model_type`、`id`、`speaker`、`format`、`lang`、`preset`、`length`、`speed`、`max_chars`、`skip_code_blocks` 等）。
+3. **By editing `auto-read.json` directly** (`enabled`, `model_type`, `id`, `speaker`, `format`, `lang`, `preset`, `length`, `speed`, `max_chars`, `skip_code_blocks`, etc.).
 
-## 连接配置说明
+## Configuration
 
-编辑本插件目录下的 `mcp_config.json` 中的 `env` 字段即可自定义配置（`Stop` Hook 也会自动读取这里的 `VITS_API_URL` 与 `VITS_API_KEY`）：
+Edit `env` in `mcp_config.json` (the `Stop` hook also reads `VITS_API_URL` and `VITS_API_KEY` from here):
 
 ```json
 {
@@ -46,18 +48,18 @@
 }
 ```
 
-- `VITS_API_URL`：本地或局域网 `vits-simple-api` 地址，默认 `http://127.0.0.1:23456`。
-- `VITS_API_KEY`：如果 `config.yaml` 中开启了 `api_key_enabled: true`，在此填写对应的 API Key（会以 `X-API-KEY` 请求头发送）。
-- `VITS_OUTPUT_DIR`：未指定 `output_path` 时的默认音频保存目录；留空则保存到系统临时目录下的 `vits-simple-api-output/`。
+- `VITS_API_URL`: Base URL of your `vits-simple-api` server (default `http://127.0.0.1:23456`).
+- `VITS_API_KEY`: API key sent via the `X-API-KEY` header when `api_key_enabled: true` is set in `config.yaml`.
+- `VITS_OUTPUT_DIR`: Default directory for saved audio files when `output_path` is omitted (defaults to `<os-temp>/vits-simple-api-output/`).
 
-## 提供的 MCP 工具
+## Available MCP Tools
 
-- `vits_auto_read_config`：查看、开启、关闭、切换或更新回复自动朗读开关配置，以及停止当前播放
-- `vits_play_audio`：播放本地音频文件或停止当前播放
-- `vits_get_speakers`：获取 `/voice/speakers` 已加载模型与说话人列表（支持按模型类型与关键词过滤）
-- `vits_get_default_params`：获取 `/voice/default_parameter` 默认参数及 GPT-SoVITS 预设
-- `vits_check_speaker`：校验指定 `model_type` 与说话人 `id` 是否可用（`/voice/check`）
-- `vits_synthesize`：调用 `/voice/vits`、`/voice/w2v2-vits`、`/voice/bert-vits2`、`/voice/gpt-sovits` 合成语音并保存文件（可选 `play: true` 立即播放）
-- `vits_synthesize_ssml`：调用 `/voice/ssml` 解析 `<speak>` / `<voice>` / `<break>` 标签生成多角色语音
-- `vits_reading`：调用 `/voice/reading` 区分引号内对话与旁白朗读文本
-- `vits_voice_conversion`：调用 `/voice/conversion` 或 `/voice/hubert-vits` 进行音频音色转换
+- `vits_auto_read_config`: Get, enable, disable, toggle, or update the automatic reply read-aloud config, or stop active playback.
+- `vits_play_audio`: Play a local audio file or stop current playback.
+- `vits_get_speakers`: List loaded models and speakers (`/voice/speakers`) with optional `model_type` and `query` filtering.
+- `vits_get_default_params`: Inspect server defaults and GPT-SoVITS presets (`/voice/default_parameter`).
+- `vits_check_speaker`: Validate a `model_type` and speaker `id` (`/voice/check`).
+- `vits_synthesize`: Synthesize speech using `vits`, `w2v2-vits`, `bert-vits2`, or `gpt-sovits` and save locally (with optional `play: true`).
+- `vits_synthesize_ssml`: Synthesize multi-voice / paused speech from SSML (`/voice/ssml`).
+- `vits_reading`: Synthesize dialogue vs. narration with separate speakers (`/voice/reading`).
+- `vits_voice_conversion`: Convert voice timbre using `vits` (`/voice/conversion`) or `hubert-vits` (`/voice/hubert-vits`).
