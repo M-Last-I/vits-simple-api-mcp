@@ -1,0 +1,11 @@
+{
+  "vits-auto-read-reply": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node scripts/stop-read-hook.mjs",
+        "timeout": 60
+      }
+    ]
+  }
+}
