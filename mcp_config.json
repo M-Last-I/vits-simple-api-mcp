@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "vits-simple-api": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/vits-mcp-server.mjs"
+      ],
+      "env": {
+        "VITS_API_URL": "http://127.0.0.1:23456",
+        "VITS_API_KEY": "",
+        "VITS_OUTPUT_DIR": ""
+      }
+    }
+  }
+}
