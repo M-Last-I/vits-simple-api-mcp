@@ -1,0 +1,16 @@
+{
+  "name": "vits-simple-api",
+  "displayName": "VITS Simple API",
+  "version": "1.1.0",
+  "description": "Connect to a local vits-simple-api server for VITS, W2V2-VITS, Bert-VITS2, and GPT-SoVITS speech synthesis, SSML, dialogue reading, voice conversion, and toggleable reply voice read-aloud.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Check my local vits-simple-api connection and list available speakers",
+    "Enable automatic voice read-aloud for your replies using local vits-simple-api",
+    "Synthesize a Mandarin/Japanese voice clip using local vits-simple-api"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Artrajz/vits-simple-api"
+  }
+}
